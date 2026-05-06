@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Journal — La Cucina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #F5EFE0;
+      --parchment: #EDE4CE;
+      --ink: #1C1208;
+      --rust: #B5451B;
+      --olive: #5C6B2E;
+      --gold: #C89A3A;
+      --warm-grey: #8C7B6B;
+    }
+
+    body {
+      background: var(--ink);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 3rem;
+      background: var(--ink);
+      border-bottom: 1.5px solid rgba(255,255,255,0.08);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1.6rem;
+      color: var(--gold); text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.85rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(245,239,224,0.5); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-links a.active { color: var(--gold); }
+
+    /* ---- HEADER ---- */
+    .page-header {
+      padding: 6rem 5rem 4rem;
+      position: relative; z-index: 1;
+      border-bottom: 1.5px solid rgba(255,255,255,0.08);
+    }
+
+    .breadcrumb {
+      font-size: 0.72rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(245,239,224,0.4);
+      margin-bottom: 1rem;
+    }
+    .breadcrumb a { color: var(--gold); text-decoration: none; }
+
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      line-height: 1.05;
+    }
+    .page-header h1 em { font-style: italic; color: var(--gold); }
+
+    .header-meta {
+      margin-top: 1.5rem;
+      font-size: 0.85rem; color: rgba(245,239,224,0.5);
+      line-height: 1.8; max-width: 500px;
+    }
+
+    /* ---- JOURNAL LAYOUT ---- */
+    .journal-main {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      min-height: calc(100vh - 200px);
+      position: relative; z-index: 1;
+    }
+
+    /* entries */
+    .entries {
+      border-right: 1.5px solid rgba(255,255,255,0.08);
+      padding: 0;
+    }
+
+    .entry {
+      padding: 3.5rem 4rem;
+      border-bottom: 1.5px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: background 0.25s;
+      opacity: 0;
+      animation: fadeUp 0.6s forwards;
+    }
+
+    .entry:nth-child(1) { animation-delay: 0.1s; }
+    .entry:nth-child(2) { animation-delay: 0.22s; }
+    .entry:nth-child(3) { animation-delay: 0.34s; }
+    .entry:nth-child(4) { animation-delay: 0.46s; }
+    .entry:nth-child(5) { animation-delay: 0.58s; }
+    .entry:nth-child(6) { animation-delay: 0.70s; }
+
+    .entry:hover { background: rgba(255,255,255,0.03); }
+    .entry.active { background: rgba(200,154,58,0.06); border-left: 2px solid var(--gold); }
+
+    .entry-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 2rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .entry-date {
+      font-size: 0.7rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--gold);
+    }
+
+    .entry-tags { display: flex; gap: 0.5rem; }
+    .entry-tag {
+      font-size: 0.62rem; letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 2px; color: rgba(245,239,224,0.5);
+    }
+
+    .entry-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .entry-excerpt {
+      font-size: 0.9rem; line-height: 1.85;
+      color: rgba(245,239,224,0.65);
+    }
+
+    .entry-recipe-ref {
+      margin-top: 1.2rem;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--rust); text-decoration: none;
+      border-bottom: 1px solid rgba(181,69,27,0.4);
+      padding-bottom: 1px;
+      transition: opacity 0.2s;
+    }
+    .entry-recipe-ref:hover { opacity: 0.7; }
+
+    /* ---- SIDEBAR ---- */
+    .sidebar {
+      padding: 3rem 2.5rem;
+    }
+
+    .sidebar-section { margin-bottom: 3rem; }
+
+    .sidebar-label {
+      font-size: 0.65rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: rgba(245,239,224,0.35);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* mood tracker */
+    .mood-log { display: flex; flex-direction: column; gap: 0.7rem; }
+    .mood-row {
+      display: flex; align-items: center; gap: 0.8rem;
+      font-size: 0.82rem;
+    }
+    .mood-month {
+      width: 42px; font-size: 0.7rem; letter-spacing: 0.07em;
+      color: rgba(245,239,224,0.4); text-transform: uppercase;
+    }
+    .mood-bar-bg {
+      flex: 1; height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 2px; overflow: hidden;
+    }
+    .mood-bar {
+      height: 100%; border-radius: 2px;
+      background: var(--gold);
+      transform-origin: left;
+      animation: barGrow 0.8s ease forwards;
+      transform: scaleX(0);
+    }
+    @keyframes barGrow {
+      to { transform: scaleX(1); }
+    }
+    .mood-val {
+      font-size: 0.72rem; color: rgba(245,239,224,0.4);
+      width: 28px; text-align: right;
+    }
+
+    /* ingredients tried */
+    .ingredients-cloud { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .ingredient-pill {
+      font-size: 0.72rem; padding: 0.28rem 0.7rem;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(245,239,224,0.55);
+      transition: all 0.2s; cursor: default;
+    }
+    .ingredient-pill:hover {
+      border-color: var(--gold); color: var(--gold);
+    }
+    .ingredient-pill.highlight {
+      background: rgba(200,154,58,0.12);
+      border-color: rgba(200,154,58,0.4);
+      color: var(--gold);
+    }
+
+    /* seasons */
+    .seasons-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .season-item {
+      padding: 0.7rem 0.8rem;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 3px;
+      text-align: center;
+    }
+    .season-emoji { font-size: 1.4rem; display: block; margin-bottom: 0.2rem; }
+    .season-name {
+      font-size: 0.65rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(245,239,224,0.4);
+    }
+    .season-count {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; color: var(--gold);
+      display: block; margin-top: 0.1rem;
+    }
+
+    /* ---- ADD ENTRY PANEL ---- */
+    .add-entry-btn {
+      position: fixed; bottom: 2.5rem; right: 2.5rem; z-index: 150;
+      background: var(--rust); color: #fff;
+      border: none; width: 56px; height: 56px;
+      border-radius: 50%; font-size: 1.6rem;
+      cursor: pointer; box-shadow: 0 4px 20px rgba(181,69,27,0.4);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s;
+    }
+    .add-entry-btn:hover {
+      background: var(--ink); box-shadow: none;
+      transform: scale(1.08) rotate(45deg);
+    }
+
+    .add-panel {
+      position: fixed; bottom: 0; right: 0;
+      width: 460px; max-height: 85vh;
+      background: #251A0E;
+      border-top: 1.5px solid rgba(255,255,255,0.1);
+      border-left: 1.5px solid rgba(255,255,255,0.1);
+      padding: 2.5rem;
+      z-index: 200;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
+    }
+    .add-panel.open { transform: translateY(0); }
+
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+    .panel-title {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 1.4rem; color: var(--gold);
+    }
+    .panel-close {
+      background: none; border: 1px solid rgba(255,255,255,0.15);
+      color: var(--cream); width: 32px; height: 32px;
+      border-radius: 50%; cursor: pointer; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .panel-close:hover { background: var(--rust); border-color: var(--rust); }
+
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label {
+      display: block; font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(245,239,224,0.4);
+      margin-bottom: 0.5rem;
+    }
+    .form-input, .form-textarea {
+      width: 100%; background: rgba(255,255,255,0.04);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      color: var(--cream); font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; padding: 0.75rem 1rem;
+      border-radius: 3px; outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--gold);
+    }
+    .form-textarea { resize: vertical; min-height: 120px; line-height: 1.7; }
+
+    .rating-input {
+      display: flex; gap: 0.5rem; margin-top: 0.3rem;
+    }
+    .star-btn {
+      background: none; border: none; font-size: 1.4rem;
+      cursor: pointer; transition: transform 0.15s;
+      color: rgba(255,255,255,0.2);
+      padding: 0; line-height: 1;
+    }
+    .star-btn.lit { color: var(--gold); }
+    .star-btn:hover { transform: scale(1.2); }
+
+    .submit-btn {
+      width: 100%; padding: 0.9rem;
+      background: var(--rust); color: #fff;
+      border: none; border-radius: 3px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem; letter-spacing: 0.1em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.25s;
+    }
+    .submit-btn:hover { background: var(--gold); color: var(--ink); }
+
+    .success-msg {
+      text-align: center; padding: 1rem;
+      color: var(--olive); font-size: 0.9rem;
+      display: none;
+    }
+
+    /* ---- USER ENTRIES ---- */
+    .user-entry {
+      background: rgba(200,154,58,0.05);
+      border-left: 2px solid var(--gold);
+    }
+
+    footer {
+      padding: 2rem 5rem;
+      border-top: 1.5px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative; z-index: 1;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1.3rem; color: var(--gold);
+    }
+    .footer-note { font-size: 0.78rem; color: rgba(245,239,224,0.35); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="index.html">La Cucina</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="recipes.html">Recipes</a></li>
+      <li><a href="journal.html" class="active">Journal</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <div class="breadcrumb"><a href="index.html">Home</a> / Journal</div>
+    <h1>Kitchen<br><em>notes & musings</em></h1>
+    <p class="header-meta">A running diary of experiments, failures, revelations and the occasional perfect meal. Honest notes from a home kitchen.</p>
+  </div>
+
+  <div class="journal-main">
+
+    <!-- ENTRIES -->
+    <div class="entries" id="entriesList">
+
+      <div class="entry active">
+        <div class="entry-header">
+          <span class="entry-date">May 2026</span>
+          <div class="entry-tags">
+            <span class="entry-tag">Pasta</span>
+            <span class="entry-tag">Technique</span>
+          </div>
+        </div>
+        <div class="entry-title">The carbonara revelation</div>
+        <div class="entry-excerpt">I have been making carbonara wrong for years. Not catastrophically wrong — the kind of wrong that produces a perfectly acceptable plate of pasta and still tastes good, but misses the point. The point, it turns out, is temperature control. The eggs must never see direct heat. The pasta must be hot enough to cook them but not so hot to scramble them. You need to work fast and trust the process. When it clicks, the sauce coats every strand in a glossy, barely-there film and you understand why this dish needs nothing else.</div>
+        <a href="recipes.html" class="entry-recipe-ref">→ See Carbonara recipe</a>
+      </div>
+
+      <div class="entry">
+        <div class="entry-header">
+          <span class="entry-date">Apr 2026</span>
+          <div class="entry-tags">
+            <span class="entry-tag">Spring</span>
+            <span class="entry-tag">Market</span>
+          </div>
+        </div>
+        <div class="entry-title">The first asparagus of the year</div>
+        <div class="entry-excerpt">The first asparagus of the season arrived at the market and I behaved irresponsibly, buying more than I could possibly use in one week. Griddled simply with olive oil and flaky sea salt, they tasted like the season beginning. I tried an experiment with a miso butter — white miso, unsalted butter, a squeeze of lemon — and it became one of those rare combinations where you wonder how you ever lived without it.</div>
+      </div>
+
+      <div class="entry">
+        <div class="entry-header">
+          <span class="entry-date">Mar 2026</span>
+          <div class="entry-tags">
+            <span class="entry-tag">Baking</span>
+            <span class="entry-tag">Failure</span>
+          </div>
+        </div>
+        <div class="entry-title">Bread week, attempt three</div>
+        <div class="entry-excerpt">The sourdough starter is finally active. Two failed attempts taught me that temperature is everything — the starter needs to be genuinely warm to work, not just room temperature in a cold kitchen. Attempt three produced a loaf that was dense but tasted of something real. The crumb was tight, the crust was good, and for the first time I could taste the fermentation. I understand now that this will take months to truly master and I have made peace with that.</div>
+        <a href="recipes.html" class="entry-recipe-ref">→ See Sourdough recipe</a>
+      </div>
+
+      <div class="entry">
+        <div class="entry-header">
+          <span class="entry-date">Feb 2026</span>
+          <div class="entry-tags">
+            <span class="entry-tag">Slow food</span>
+            <span class="entry-tag">Winter</span>
+          </div>
+        </div>
+        <div class="entry-title">On the patience of risotto</div>
+        <div class="entry-excerpt">Sunday afternoon risotto has become a ritual. There is something about standing at the stove for forty minutes, stirring slowly, adding stock ladle by ladle, that works against the grain of how we usually cook. No multitasking. No shortcuts. Just the rice and your full attention. The saffron version has become my benchmark — the one I make when I want to remember why cooking matters.</div>
+        <a href="recipes.html" class="entry-recipe-ref">→ See Risotto recipe</a>
+      </div>
+
+      <div class="entry">
+        <div class="entry-header">
+          <span class="entry-date">Jan 2026</span>
+          <div class="entry-tags">
+            <span class="entry-tag">New year</span>
+            <span class="entry-tag">Intentions</span>
+          </div>
+        </div>
+        <div class="entry-title">What I want to cook this year</div>
+        <div class="entry-excerpt">A list, loosely: learn to make proper dumplings. Master a croissant (a real one, laminated over two days). Make a whole roasted fish without overcooking it. Understand mole. Figure out why my hollandaise always breaks. Learn to use my mandoline without cutting myself. Cook one thing from every country I have visited. None of this is urgent. All of it is worth wanting.</div>
+      </div>
+
+      <div class="entry">
+        <div class="entry-header">
+          <span class="entry-date">Dec 2025</span>
+          <div class="entry-tags">
+            <span class="entry-tag">Festive</span>
+            <span class="entry-tag">Reflection</span>
+          </div>
+        </div>
+        <div class="entry-title">December, and a lemon tart</div>
+        <div class="entry-excerpt">Made the lemon tart again. It is my gift to dinner parties — something that looks deceptively simple and tastes sharp enough to wake you up after a heavy meal. The key is not overbaking: the curd should just barely set, with a slight wobble in the centre when you pull it from the oven. It firms up as it cools. Every time I serve it someone asks for the recipe and every time I say it is more effort than it looks, which is exactly half true.</div>
+        <a href="recipes.html" class="entry-recipe-ref">→ See Lemon Tart recipe</a>
+      </div>
+
+      <div id="userEntriesContainer"></div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Cook frequency</div>
+        <div class="mood-log">
+          <div class="mood-row">
+            <span class="mood-month">Jan</span>
+            <div class="mood-bar-bg"><div class="mood-bar" style="width:55%; animation-delay:0.3s"></div></div>
+            <span class="mood-val">11</span>
+          </div>
+          <div class="mood-row">
+            <span class="mood-month">Feb</span>
+            <div class="mood-bar-bg"><div class="mood-bar" style="width:70%; animation-delay:0.45s"></div></div>
+            <span class="mood-val">14</span>
+          </div>
+          <div class="mood-row">
+            <span class="mood-month">Mar</span>
+            <div class="mood-bar-bg"><div class="mood-bar" style="width:85%; animation-delay:0.6s"></div></div>
+            <span class="mood-val">17</span>
+          </div>
+          <div class="mood-row">
+            <span class="mood-month">Apr</span>
+            <div class="mood-bar-bg"><div class="mood-bar" style="width:90%; animation-delay:0.75s"></div></div>
+            <span class="mood-val">18</span>
+          </div>
+          <div class="mood-row">
+            <span class="mood-month">May</span>
+            <div class="mood-bar-bg"><div class="mood-bar" style="width:50%; animation-delay:0.9s"></div></div>
+            <span class="mood-val">8</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Ingredients explored</div>
+        <div class="ingredients-cloud">
+          <span class="ingredient-pill highlight">saffron</span>
+          <span class="ingredient-pill highlight">guanciale</span>
+          <span class="ingredient-pill">miso</span>
+          <span class="ingredient-pill highlight">sumac</span>
+          <span class="ingredient-pill">Shaoxing wine</span>
+          <span class="ingredient-pill">Pecorino</span>
+          <span class="ingredient-pill highlight">lemon curd</span>
+          <span class="ingredient-pill">asparagus</span>
+          <span class="ingredient-pill">sourdough</span>
+          <span class="ingredient-pill highlight">pâte sablée</span>
+          <span class="ingredient-pill">mirin</span>
+          <span class="ingredient-pill">dashi</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">By season</div>
+        <div class="seasons-grid">
+          <div class="season-item">
+            <span class="season-emoji">🌸</span>
+            <span class="season-name">Spring</span>
+            <span class="season-count">8</span>
+          </div>
+          <div class="season-item">
+            <span class="season-emoji">☀️</span>
+            <span class="season-name">Summer</span>
+            <span class="season-count">5</span>
+          </div>
+          <div class="season-item">
+            <span class="season-emoji">🍂</span>
+            <span class="season-name">Autumn</span>
+            <span class="season-count">6</span>
+          </div>
+          <div class="season-item">
+            <span class="season-emoji">❄️</span>
+            <span class="season-name">Winter</span>
+            <span class="season-count">5</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- ADD ENTRY BUTTON -->
+  <button class="add-entry-btn" id="addBtn" title="Add journal entry">+</button>
+
+  <!-- ADD ENTRY PANEL -->
+  <div class="add-panel" id="addPanel">
+    <div class="panel-header">
+      <span class="panel-title">New journal entry</span>
+      <button class="panel-close" id="closePanel">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="entryTitle" placeholder="What did you cook?" type="text">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Your notes</label>
+      <textarea class="form-textarea" id="entryText" placeholder="How did it go? What did you learn?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tags (comma separated)</label>
+      <input class="form-input" id="entryTags" placeholder="e.g. Italian, Pasta, Technique" type="text">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">How proud are you of this dish?</label>
+      <div class="rating-input" id="starRating">
+        <button class="star-btn" data-val="1">★</button>
+        <button class="star-btn" data-val="2">★</button>
+        <button class="star-btn" data-val="3">★</button>
+        <button class="star-btn" data-val="4">★</button>
+        <button class="star-btn" data-val="5">★</button>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitEntry">Save to journal</button>
+    <div class="success-msg" id="successMsg">✓ Entry saved to your journal!</div>
+  </div>
+
+  <footer>
+    <span class="footer-logo">La Cucina</span>
+    <span class="footer-note">A personal recipe journal · Made with care</span>
+  </footer>
+
+  <script>
+    // Panel toggle
+    const addBtn = document.getElementById('addBtn');
+    const panel = document.getElementById('addPanel');
+    const closePanel = document.getElementById('closePanel');
+
+    addBtn.addEventListener('click', () => {
+      panel.classList.toggle('open');
+      addBtn.style.transform = panel.classList.contains('open')
+        ? 'rotate(45deg)' : '';
+    });
+    closePanel.addEventListener('click', () => {
+      panel.classList.remove('open');
+      addBtn.style.transform = '';
+    });
+
+    // Stars
+    let rating = 0;
+    const stars = document.querySelectorAll('.star-btn');
+    stars.forEach(s => {
+      s.addEventListener('mouseover', () => highlightStars(+s.dataset.val));
+      s.addEventListener('mouseout', () => highlightStars(rating));
+      s.addEventListener('click', () => { rating = +s.dataset.val; highlightStars(rating); });
+    });
+    function highlightStars(n) {
+      stars.forEach(s => s.classList.toggle('lit', +s.dataset.val <= n));
+    }
+
+    // Submit
+    document.getElementById('submitEntry').addEventListener('click', () => {
+      const title = document.getElementById('entryTitle').value.trim();
+      const text = document.getElementById('entryText').value.trim();
+      const tags = document.getElementById('entryTags').value.trim();
+      if (!title || !text) { alert('Please add a title and some notes.'); return; }
+
+      const container = document.getElementById('userEntriesContainer');
+      const tagList = tags ? tags.split(',').map(t => t.trim()).filter(Boolean) : [];
+      const now = new Date();
+      const month = now.toLocaleString('en', { month: 'long', year: 'numeric' });
+
+      const div = document.createElement('div');
+      div.className = 'entry user-entry';
+      div.style.animation = 'fadeUp 0.5s forwards';
+      div.innerHTML = `
+        <div class="entry-header">
+          <span class="entry-date">${month}</span>
+          <div class="entry-tags">${tagList.map(t => `<span class="entry-tag">${t}</span>`).join('')}
+          ${rating ? `<span class="entry-tag">${'★'.repeat(rating)}</span>` : ''}
+          </div>
+        </div>
+        <div class="entry-title">${title}</div>
+        <div class="entry-excerpt">${text}</div>
+      `;
+      container.appendChild(div);
+
+      // Reset
+      document.getElementById('entryTitle').value = '';
+      document.getElementById('entryText').value = '';
+      document.getElementById('entryTags').value = '';
+      rating = 0; highlightStars(0);
+
+      const msg = document.getElementById('successMsg');
+      msg.style.display = 'block';
+      setTimeout(() => {
+        msg.style.display = 'none';
+        panel.classList.remove('open');
+        addBtn.style.transform = '';
+        div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 1400);
+    });
+
+    // Active entry
+    document.querySelectorAll('.entry').forEach(e => {
+      e.addEventListener('click', function() {
+        document.querySelectorAll('.entry').forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>

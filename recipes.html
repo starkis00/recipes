@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recipes — La Cucina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #F5EFE0;
+      --parchment: #EDE4CE;
+      --ink: #1C1208;
+      --rust: #B5451B;
+      --olive: #5C6B2E;
+      --gold: #C89A3A;
+      --warm-grey: #8C7B6B;
+    }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 3rem;
+      background: var(--cream);
+      border-bottom: 1.5px solid var(--parchment);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1.6rem;
+      color: var(--rust); text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.85rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--warm-grey); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--rust); }
+
+    /* ---- PAGE HEADER ---- */
+    .page-header {
+      padding: 5rem 5rem 3rem;
+      border-bottom: 1.5px solid var(--parchment);
+      position: relative; z-index: 1;
+    }
+
+    .breadcrumb {
+      font-size: 0.72rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--warm-grey);
+      margin-bottom: 1rem;
+    }
+    .breadcrumb a { color: var(--rust); text-decoration: none; }
+
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      line-height: 1.05;
+    }
+    .page-header h1 em { font-style: italic; color: var(--rust); }
+
+    /* ---- FILTERS ---- */
+    .filters {
+      padding: 1.5rem 5rem;
+      display: flex; gap: 0.75rem; flex-wrap: wrap;
+      border-bottom: 1.5px solid var(--parchment);
+      position: sticky; top: 57px; z-index: 90;
+      background: var(--cream);
+    }
+
+    .filter-btn {
+      padding: 0.45rem 1.1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem; letter-spacing: 0.07em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--parchment);
+      background: transparent; color: var(--warm-grey);
+      border-radius: 2px; cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover { border-color: var(--rust); color: var(--rust); }
+    .filter-btn.active {
+      background: var(--rust); border-color: var(--rust);
+      color: #fff;
+    }
+
+    /* ---- RECIPE LIST ---- */
+    .recipes-container {
+      padding: 3rem 5rem 6rem;
+      position: relative; z-index: 1;
+    }
+
+    .recipes-list { display: flex; flex-direction: column; gap: 0; }
+
+    .recipe-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 120px 120px 80px;
+      align-items: center;
+      padding: 1.6rem 0;
+      border-bottom: 1.5px solid var(--parchment);
+      text-decoration: none; color: inherit;
+      transition: background 0.2s;
+      gap: 2rem;
+      cursor: pointer;
+    }
+
+    .recipe-row:hover {
+      background: var(--parchment);
+      margin: 0 -2rem;
+      padding-left: 2rem; padding-right: 2rem;
+      border-radius: 4px;
+    }
+
+    .recipe-row-emoji { font-size: 2.2rem; text-align: center; }
+
+    .recipe-row-info {}
+    .recipe-row-cuisine {
+      font-size: 0.65rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--olive);
+      margin-bottom: 0.3rem;
+    }
+    .recipe-row-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+    }
+    .recipe-row-desc {
+      font-size: 0.82rem; color: var(--warm-grey);
+      margin-top: 0.2rem; line-height: 1.5;
+    }
+
+    .recipe-row-time {
+      font-size: 0.82rem; color: var(--warm-grey);
+      text-align: center;
+    }
+    .recipe-row-time span {
+      display: block; font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; color: var(--ink);
+    }
+
+    .recipe-row-level {
+      text-align: center;
+    }
+
+    .level-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.65rem; letter-spacing: 0.08em;
+      text-transform: uppercase; border-radius: 2px;
+    }
+
+    .level-easy { background: rgba(92,107,46,0.12); color: var(--olive); }
+    .level-intermediate { background: rgba(200,154,58,0.15); color: #9B7520; }
+    .level-advanced { background: rgba(181,69,27,0.12); color: var(--rust); }
+
+    .recipe-row-rating {
+      font-size: 0.82rem; color: var(--warm-grey);
+      text-align: right;
+    }
+    .recipe-row-rating span {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; color: var(--gold);
+      display: block;
+    }
+
+    /* recipe detail modal */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(28,18,8,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--cream);
+      width: 90%; max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      border-radius: 4px;
+      padding: 3rem;
+      transform: translateY(20px);
+      transition: transform 0.3s;
+      position: relative;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal-close {
+      position: absolute; top: 1.5rem; right: 1.5rem;
+      background: none; border: 1.5px solid var(--parchment);
+      width: 36px; height: 36px; border-radius: 50%;
+      font-size: 1rem; cursor: pointer; color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover { background: var(--rust); border-color: var(--rust); color: #fff; }
+
+    .modal-emoji { font-size: 3.5rem; margin-bottom: 1rem; display: block; }
+    .modal-cuisine {
+      font-size: 0.7rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--olive);
+      margin-bottom: 0.5rem;
+    }
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; margin-bottom: 0.75rem;
+    }
+    .modal-desc {
+      font-size: 0.9rem; line-height: 1.8;
+      color: var(--warm-grey); margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1.5px solid var(--parchment);
+    }
+
+    .modal-meta {
+      display: flex; gap: 2rem; margin-bottom: 2rem;
+    }
+    .modal-meta-item { text-align: center; }
+    .modal-meta-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; color: var(--rust);
+      display: block;
+    }
+    .modal-meta-lbl {
+      font-size: 0.68rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--warm-grey);
+    }
+
+    .modal h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; margin-bottom: 1rem;
+    }
+
+    .ingredient-list {
+      list-style: none; margin-bottom: 2rem;
+    }
+    .ingredient-list li {
+      padding: 0.5rem 0; border-bottom: 1px solid var(--parchment);
+      font-size: 0.88rem; display: flex; justify-content: space-between;
+    }
+    .ingredient-list li:last-child { border-bottom: none; }
+    .ing-amount { color: var(--warm-grey); font-style: italic; }
+
+    .steps-list { list-style: none; }
+    .steps-list li {
+      display: flex; gap: 1rem;
+      padding: 0.75rem 0; font-size: 0.88rem; line-height: 1.7;
+      border-bottom: 1px solid var(--parchment);
+    }
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; color: var(--rust);
+      min-width: 28px; line-height: 1;
+    }
+
+    /* ---- HIDDEN recipe cards for filter ---- */
+    .recipe-row[data-cat].hidden { display: none; }
+
+    footer {
+      padding: 2rem 5rem;
+      border-top: 1.5px solid var(--parchment);
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative; z-index: 1;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1.3rem; color: var(--rust);
+    }
+    .footer-note { font-size: 0.78rem; color: var(--warm-grey); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .recipe-row {
+      opacity: 0;
+      animation: fadeUp 0.5s forwards;
+    }
+    .recipe-row:nth-child(1) { animation-delay: 0.05s; }
+    .recipe-row:nth-child(2) { animation-delay: 0.12s; }
+    .recipe-row:nth-child(3) { animation-delay: 0.19s; }
+    .recipe-row:nth-child(4) { animation-delay: 0.26s; }
+    .recipe-row:nth-child(5) { animation-delay: 0.33s; }
+    .recipe-row:nth-child(6) { animation-delay: 0.40s; }
+    .recipe-row:nth-child(7) { animation-delay: 0.47s; }
+    .recipe-row:nth-child(8) { animation-delay: 0.54s; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="index.html">La Cucina</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="recipes.html" class="active">Recipes</a></li>
+      <li><a href="journal.html">Journal</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <div class="breadcrumb"><a href="index.html">Home</a> / Recipes</div>
+    <h1>The <em>recipe</em><br>collection</h1>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="italian">Italian</button>
+    <button class="filter-btn" data-filter="asian">Asian</button>
+    <button class="filter-btn" data-filter="french">French</button>
+    <button class="filter-btn" data-filter="mediterranean">Mediterranean</button>
+    <button class="filter-btn" data-filter="baking">Baking</button>
+  </div>
+
+  <div class="recipes-container">
+    <div class="recipes-list" id="recipeList">
+
+      <div class="recipe-row" data-cat="italian" id="risotto" data-recipe="risotto">
+        <div class="recipe-row-emoji">🍚</div>
+        <div class="recipe-row-info">
+          <div class="recipe-row-cuisine">Italian</div>
+          <div class="recipe-row-name">Saffron &amp; Parmesan Risotto</div>
+          <div class="recipe-row-desc">A classic Milanese risotto, golden with saffron, finished with cold butter and aged Parmigiano.</div>
+        </div>
+        <div class="recipe-row-time"><span>45</span>minutes</div>
+        <div class="recipe-row-level"><span class="level-badge level-intermediate">Intermediate</span></div>
+        <div class="recipe-row-rating"><span>4.9</span>rating</div>
+      </div>
+
+      <div class="recipe-row" data-cat="asian" id="soup" data-recipe="ramen">
+        <div class="recipe-row-emoji">🍜</div>
+        <div class="recipe-row-info">
+          <div class="recipe-row-cuisine">Japanese</div>
+          <div class="recipe-row-name">Miso Ramen</div>
+          <div class="recipe-row-desc">Rich, warming broth with white miso, soft-boiled eggs, nori and spring onions.</div>
+        </div>
+        <div class="recipe-row-time"><span>30</span>minutes</div>
+        <div class="recipe-row-level"><span class="level-badge level-easy">Easy</span></div>
+        <div class="recipe-row-rating"><span>4.8</span>rating</div>
+      </div>
+
+      <div class="recipe-row" data-cat="french" id="tart" data-recipe="lemon-tart">
+        <div class="recipe-row-emoji">🥧</div>
+        <div class="recipe-row-info">
+          <div class="recipe-row-cuisine">French</div>
+          <div class="recipe-row-name">Classic Lemon Tart</div>
+          <div class="recipe-row-desc">Buttery pâte sablée shell filled with silky lemon curd. Sharp, sweet, unforgettable.</div>
+        </div>
+        <div class="recipe-row-time"><span>1h 20</span>minutes</div>
+        <div class="recipe-row-level"><span class="level-badge level-advanced">Advanced</span></div>
+        <div class="recipe-row-rating"><span>5.0</span>rating</div>
+      </div>
+
+      <div class="recipe-row" data-cat="mediterranean" id="salad" data-recipe="fattoush">
+        <div class="recipe-row-emoji">🥗</div>
+        <div class="recipe-row-info">
+          <div class="recipe-row-cuisine">Lebanese</div>
+          <div class="recipe-row-name">Fattoush &amp; Sumac Dressing</div>
+          <div class="recipe-row-desc">Toasted pita, crisp lettuce, tomatoes and cucumber tossed in tangy sumac vinaigrette.</div>
+        </div>
+        <div class="recipe-row-time"><span>15</span>minutes</div>
+        <div class="recipe-row-level"><span class="level-badge level-easy">Easy</span></div>
+        <div class="recipe-row-rating"><span>4.7</span>rating</div>
+      </div>
+
+      <div class="recipe-row" data-cat="baking" data-recipe="sourdough">
+        <div class="recipe-row-emoji">🍞</div>
+        <div class="recipe-row-info">
+          <div class="recipe-row-cuisine">Baking</div>
+          <div class="recipe-row-name">Country Sourdough Loaf</div>
+          <div class="recipe-row-desc">Open crumb, crackling crust. Three-day process with a long cold ferment for depth of flavour.</div>
+        </div>
+        <div class="recipe-row-time"><span>3 days</span>process</div>
+        <div class="recipe-row-level"><span class="level-badge level-advanced">Advanced</span></div>
+        <div class="recipe-row-rating"><span>4.9</span>rating</div>
+      </div>
+
+      <div class="recipe-row" data-cat="italian" data-recipe="carbonara">
+        <div class="recipe-row-emoji">🍝</div>
+        <div class="recipe-row-info">
+          <div class="recipe-row-cuisine">Italian</div>
+          <div class="recipe-row-name">Spaghetti alla Carbonara</div>
+          <div class="recipe-row-desc">The real one: guanciale, egg yolks, Pecorino Romano. No cream, no onion, no shortcuts.</div>
+        </div>
+        <div class="recipe-row-time"><span>20</span>minutes</div>
+        <div class="recipe-row-level"><span class="level-badge level-intermediate">Intermediate</span></div>
+        <div class="recipe-row-rating"><span>5.0</span>rating</div>
+      </div>
+
+      <div class="recipe-row" data-cat="asian" data-recipe="dumplings">
+        <div class="recipe-row-emoji">🥟</div>
+        <div class="recipe-row-info">
+          <div class="recipe-row-cuisine">Chinese</div>
+          <div class="recipe-row-name">Pork &amp; Ginger Dumplings</div>
+          <div class="recipe-row-desc">Hand-folded jiaozi with juicy pork, fresh ginger and Shaoxing wine filling. Pan-fried crispy.</div>
+        </div>
+        <div class="recipe-row-time"><span>55</span>minutes</div>
+        <div class="recipe-row-level"><span class="level-badge level-intermediate">Intermediate</span></div>
+        <div class="recipe-row-rating"><span>4.8</span>rating</div>
+      </div>
+
+      <div class="recipe-row" data-cat="baking" data-recipe="croissants">
+        <div class="recipe-row-emoji">🥐</div>
+        <div class="recipe-row-info">
+          <div class="recipe-row-cuisine">Baking</div>
+          <div class="recipe-row-name">Butter Croissants</div>
+          <div class="recipe-row-desc">Laminated dough, 27 layers of butter. Two days of love for the perfect honeycomb crumb.</div>
+        </div>
+        <div class="recipe-row-time"><span>2 days</span>process</div>
+        <div class="recipe-row-level"><span class="level-badge level-advanced">Advanced</span></div>
+        <div class="recipe-row-rating"><span>4.9</span>rating</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal" id="modalContent">
+      <button class="modal-close" id="modalClose">✕</button>
+      <span class="modal-emoji" id="mEmoji"></span>
+      <div class="modal-cuisine" id="mCuisine"></div>
+      <div class="modal-title" id="mTitle"></div>
+      <div class="modal-desc" id="mDesc"></div>
+      <div class="modal-meta">
+        <div class="modal-meta-item">
+          <span class="modal-meta-val" id="mTime"></span>
+          <span class="modal-meta-lbl">Time</span>
+        </div>
+        <div class="modal-meta-item">
+          <span class="modal-meta-val" id="mLevel"></span>
+          <span class="modal-meta-lbl">Level</span>
+        </div>
+        <div class="modal-meta-item">
+          <span class="modal-meta-val" id="mRating"></span>
+          <span class="modal-meta-lbl">Rating</span>
+        </div>
+        <div class="modal-meta-item">
+          <span class="modal-meta-val" id="mServes"></span>
+          <span class="modal-meta-lbl">Serves</span>
+        </div>
+      </div>
+      <h3>Ingredients</h3>
+      <ul class="ingredient-list" id="mIngredients"></ul>
+      <h3>Method</h3>
+      <ol class="steps-list" id="mSteps"></ol>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-logo">La Cucina</span>
+    <span class="footer-note">A personal recipe journal · Made with care</span>
+  </footer>
+
+  <script>
+    const recipes = {
+      risotto: {
+        emoji: '🍚', cuisine: 'Italian', title: 'Saffron & Parmesan Risotto',
+        desc: 'A deeply comforting Milanese classic. Saffron turns the rice a glorious gold; cold butter stirred in at the end gives it that silky, restaurant-quality finish.',
+        time: '45 min', level: 'Intermediate', rating: '4.9 ★', serves: '4',
+        ingredients: [
+          ['Arborio rice', '320g'],['Saffron threads', 'a pinch'],
+          ['Chicken stock, warm', '1.2 litres'],['Dry white wine', '150ml'],
+          ['Shallots, finely diced', '2 large'],['Garlic cloves', '2'],
+          ['Cold unsalted butter', '60g'],['Parmigiano Reggiano, grated', '80g'],
+          ['Olive oil', '2 tbsp'],['Salt & white pepper', 'to taste'],
+        ],
+        steps: [
+          'Steep the saffron in 2 tbsp of warm stock for 10 minutes.',
+          'Soften shallots and garlic in olive oil over medium heat — about 5 minutes, no colour.',
+          'Toast the rice in the pan for 2 minutes until translucent at the edges.',
+          'Add the white wine and stir until fully absorbed.',
+          'Add saffron stock, then add remaining stock one ladle at a time, stirring constantly. About 18 minutes total.',
+          'Remove from heat, beat in cold butter and Parmesan. Rest with lid on for 2 minutes.',
+          'Season and serve immediately on warm plates.',
+        ]
+      },
+      ramen: {
+        emoji: '🍜', cuisine: 'Japanese', title: 'Miso Ramen',
+        desc: 'A soul-warming bowl built on a rich tare of white miso, mirin and sesame. Top with soft-boiled eggs marinated in soy, crispy nori and a tangle of spring onions.',
+        time: '30 min', level: 'Easy', rating: '4.8 ★', serves: '2',
+        ingredients: [
+          ['Ramen noodles', '200g'],['White miso paste', '3 tbsp'],
+          ['Dashi or chicken stock', '800ml'],['Mirin', '1 tbsp'],
+          ['Soy sauce', '1 tbsp'],['Sesame oil', '1 tsp'],
+          ['Eggs', '2'],['Spring onions', '3'],
+          ['Nori sheets', '2'],['Bean sprouts', 'handful'],
+        ],
+        steps: [
+          'Soft-boil eggs for exactly 6½ minutes, cool in ice water and peel.',
+          'Whisk miso, mirin, soy and sesame oil together into a tare.',
+          'Heat stock until simmering, then whisk in the tare.',
+          'Cook noodles per packet instructions, drain and divide into bowls.',
+          'Ladle hot broth over noodles.',
+          'Top with halved eggs, spring onions, nori and bean sprouts.',
+        ]
+      },
+      'lemon-tart': {
+        emoji: '🥧', cuisine: 'French', title: 'Classic Lemon Tart',
+        desc: 'The finest French lemon tart: impossibly smooth curd, barely set, housed in a crumbly pâte sablée shell. The balance between sharp and sweet is everything.',
+        time: '1h 20min', level: 'Advanced', rating: '5.0 ★', serves: '8',
+        ingredients: [
+          ['Plain flour', '200g'],['Cold butter', '120g'],
+          ['Icing sugar', '60g'],['Egg yolk', '1'],
+          ['Whole eggs', '4'],['Caster sugar', '200g'],
+          ['Lemon juice', '150ml'],['Lemon zest', '3 lemons'],
+          ['Unsalted butter, cubed', '100g'],['Double cream', '100ml'],
+        ],
+        steps: [
+          'Make pâte sablée: rub butter into flour and icing sugar, bind with egg yolk and 1 tbsp cold water. Chill 1 hour.',
+          'Blind bake tart case at 180°C for 15 min with weights, then 8 min without.',
+          'Whisk eggs, sugar, lemon juice and zest in a saucepan over low heat.',
+          'Stir continuously until thickened — about 10 minutes. Do not boil.',
+          'Off heat, whisk in cold butter piece by piece, then the cream.',
+          'Strain through a fine sieve into the tart shell.',
+          'Bake at 140°C for 25–30 min until just set with a slight wobble in the centre.',
+          'Cool completely before slicing.',
+        ]
+      },
+      fattoush: {
+        emoji: '🥗', cuisine: 'Lebanese', title: 'Fattoush & Sumac Dressing',
+        desc: 'Bright, crunchy and resolutely fresh. The toasted pita adds unexpected texture and the sumac dressing gives everything a tangy, fruity lift.',
+        time: '15 min', level: 'Easy', rating: '4.7 ★', serves: '4',
+        ingredients: [
+          ['Pita breads, torn', '2'],['Romaine lettuce, chopped', '1 head'],
+          ['Ripe tomatoes', '3'],['Persian cucumbers', '2'],
+          ['Radishes, sliced', '6'],['Fresh mint', 'large handful'],
+          ['Sumac', '2 tsp'],['Olive oil', '4 tbsp'],
+          ['Lemon juice', '2 tbsp'],['Pomegranate molasses', '1 tsp'],
+        ],
+        steps: [
+          'Toast pita pieces in a dry pan until golden and crisp.',
+          'Chop all vegetables and tear the mint leaves.',
+          'Whisk together olive oil, lemon juice, sumac and pomegranate molasses.',
+          'Combine salad ingredients in a large bowl.',
+          'Add pita pieces last, drizzle with dressing and toss gently.',
+          'Serve immediately so the pita stays crisp.',
+        ]
+      },
+      sourdough: {
+        emoji: '🍞', cuisine: 'Baking', title: 'Country Sourdough Loaf',
+        desc: 'The gold standard: open, irregular crumb and a crackling crust that sings when you tap it. Three-day process with a long cold proof for serious flavour.',
+        time: '3 days', level: 'Advanced', rating: '4.9 ★', serves: '1 loaf',
+        ingredients: [
+          ['Strong bread flour', '450g'],['Whole wheat flour', '50g'],
+          ['Active sourdough starter', '100g'],['Water (room temp)', '375ml'],
+          ['Fine sea salt', '10g'],
+        ],
+        steps: [
+          'Day 1 AM: Mix flour, water (autolyse) — rest 1 hour.',
+          'Add starter and salt. Perform 4 sets of stretch-and-folds at 30-min intervals.',
+          'Bulk ferment at room temperature 4–6 hours until 50–75% risen.',
+          'Shape into a tight boule, place in floured banneton.',
+          'Day 2: Cold proof in fridge 12–18 hours.',
+          'Day 3: Preheat Dutch oven in oven at 250°C for 1 hour.',
+          'Score the loaf, bake covered 20 min, then uncovered 20–25 min until deep brown.',
+          'Cool on wire rack at least 1 hour before slicing.',
+        ]
+      },
+      carbonara: {
+        emoji: '🍝', cuisine: 'Italian', title: 'Spaghetti alla Carbonara',
+        desc: 'The real deal from Rome. No cream. Just pasta, eggs, guanciale, Pecorino and black pepper, combined with the alchemy of pasta water into a glossy, clinging sauce.',
+        time: '20 min', level: 'Intermediate', rating: '5.0 ★', serves: '2',
+        ingredients: [
+          ['Spaghetti', '200g'],['Guanciale (or pancetta)', '120g'],
+          ['Egg yolks', '4'],['Whole egg', '1'],
+          ['Pecorino Romano, finely grated', '80g'],
+          ['Parmigiano Reggiano', '30g'],['Coarse black pepper', '2 tsp'],
+          ['Salt', 'for pasta water'],
+        ],
+        steps: [
+          'Render guanciale over medium heat until crispy. Remove from heat, reserve fat.',
+          'Whisk yolks, whole egg and cheeses together with plenty of black pepper.',
+          'Cook pasta in well-salted boiling water, 2 minutes less than al dente.',
+          'Reserve 200ml pasta water before draining.',
+          'Add hot pasta to guanciale pan, off the heat. Add fat.',
+          'Stir in egg mix with 4 tbsp pasta water, tossing constantly to emulsify.',
+          'Add more pasta water gradually until sauce is silky and clings to each strand.',
+        ]
+      },
+      dumplings: {
+        emoji: '🥟', cuisine: 'Chinese', title: 'Pork & Ginger Dumplings',
+        desc: 'Hand-made jiaozi with a juicy, fragrant filling. Pan-fry for the classic potsticker crust, or steam for a softer finish. Either way, the dipping sauce is essential.',
+        time: '55 min', level: 'Intermediate', rating: '4.8 ★', serves: '30 dumplings',
+        ingredients: [
+          ['Plain flour', '300g'],['Boiling water', '170ml'],
+          ['Pork mince', '300g'],['Fresh ginger, grated', '2 tbsp'],
+          ['Shaoxing wine', '1 tbsp'],['Soy sauce', '1 tbsp'],
+          ['Sesame oil', '1 tsp'],['Spring onions, minced', '3'],
+          ['Napa cabbage, salted + squeezed', '100g'],
+        ],
+        steps: [
+          'Make dough: combine flour and boiling water, knead 5 min until smooth. Rest 30 min covered.',
+          'Mix all filling ingredients together and refrigerate.',
+          'Roll dough into a thin log, cut into 30 pieces, roll each into a thin round.',
+          'Place 1 tsp filling in centre, fold and pleat the edge to seal.',
+          'Pan-fry in oil until bottom is golden, add 4 tbsp water, cover and steam 5 min.',
+          'Remove lid, cook until water evaporates and bottoms crisp up again.',
+          'Serve with soy sauce, rice vinegar and chilli oil for dipping.',
+        ]
+      },
+      croissants: {
+        emoji: '🥐', cuisine: 'Baking', title: 'Butter Croissants',
+        desc: 'A two-day labour of love that is entirely worth it. Laminated dough with 27 butter layers, rolled and shaped with care. The result: flaky, honeycomb heaven.',
+        time: '2 days', level: 'Advanced', rating: '4.9 ★', serves: '12 croissants',
+        ingredients: [
+          ['Strong white flour', '500g'],['Instant yeast', '7g'],
+          ['Caster sugar', '60g'],['Fine salt', '10g'],
+          ['Warm milk', '300ml'],['Unsalted butter (détrempe)', '40g'],
+          ['High-fat unsalted butter (for lamination)', '280g'],
+          ['Egg + milk (egg wash)', '1 + 2 tbsp'],
+        ],
+        steps: [
+          'Make détrempe: combine flour, yeast, sugar, salt, milk and 40g butter. Knead 5 min, shape into a rectangle. Chill overnight.',
+          'Day 2: Beat butter into a thin 20x20cm square. Keep cold but pliable.',
+          'Encase butter in dough, roll out and perform first fold (letter fold). Chill 30 min.',
+          'Repeat rolling and folding 2 more times with 30-min rests between.',
+          'Roll final dough 4mm thick. Cut triangles, roll from base to tip.',
+          'Proof at 24°C for 2–3 hours until doubled and visibly jiggling.',
+          'Brush gently with egg wash. Bake at 200°C for 18–20 minutes until deep mahogany.',
+        ]
+      },
+    };
+
+    // Filter
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.recipe-row').forEach(row => {
+          row.classList.toggle('hidden', f !== 'all' && row.dataset.cat !== f);
+        });
+      });
+    });
+
+    // Modal
+    const overlay = document.getElementById('modal');
+    const close = document.getElementById('modalClose');
+
+    document.querySelectorAll('.recipe-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const key = row.dataset.recipe;
+        const r = recipes[key];
+        if (!r) return;
+        document.getElementById('mEmoji').textContent = r.emoji;
+        document.getElementById('mCuisine').textContent = r.cuisine;
+        document.getElementById('mTitle').textContent = r.title;
+        document.getElementById('mDesc').textContent = r.desc;
+        document.getElementById('mTime').textContent = r.time;
+        document.getElementById('mLevel').textContent = r.level;
+        document.getElementById('mRating').textContent = r.rating;
+        document.getElementById('mServes').textContent = r.serves;
+        document.getElementById('mIngredients').innerHTML = r.ingredients
+          .map(([name, amt]) => `<li><span>${name}</span><span class="ing-amount">${amt}</span></li>`)
+          .join('');
+        document.getElementById('mSteps').innerHTML = r.steps
+          .map((s, i) => `<li><span class="step-num">${i+1}</span><span>${s}</span></li>`)
+          .join('');
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    close.addEventListener('click', closeModal);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    function closeModal() {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+
+</body>
+</html>
